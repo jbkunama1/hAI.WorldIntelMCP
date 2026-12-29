@@ -16,6 +16,15 @@ WORKDIR /opt
 
 RUN git clone --depth 1 --branch "${WORLD_INTEL_REF}" https://github.com/marc-shade/world-intel-mcp.git
 
+# Karten-Patch: CARTO-Basemaps verlangen einen API-Key -> OpenStreetMap-Kacheln,
+# per CSS-Filter abgedunkelt. Bricht ab, wenn sich die Upstream-Zeile aendert.
+RUN f=/opt/world-intel-mcp/src/world_intel_mcp/dashboard/index.html \
+ && grep -q "basemaps.cartocdn.com/dark_all" "$f" \
+ && sed -i "s#L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { maxZoom: 18 })#L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, className: 'osm-dark', attribution: '\&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>' })#" "$f" \
+ && sed -i "s#attributionControl: false#attributionControl: true#" "$f" \
+ && sed -i "s#</head>#<style>.osm-dark{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9);}</style></head>#" "$f" \
+ && grep -q "tile.openstreetmap.org" "$f" && ! grep -q "cartocdn" "$f"
+
 WORKDIR /opt/world-intel-mcp
 
 # Kern + Dashboard (SSE Ops-Center) + Vektor-Store (Qdrant/FastEmbed)
