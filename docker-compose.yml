@@ -17,7 +17,7 @@ services:
 
     # Cache (SQLite), Vektor-Store-Daten und Reports — überlebt Restarts
     volumes:
-      - ./data:/data
+      - /opt/hai-worldmcp/data:/data
 
     environment:
       MCP_HTTP_PORT: "${MCP_HTTP_PORT:-8030}"
@@ -44,7 +44,7 @@ services:
     networks:
       - highfishNetwork
     volumes:
-      - ./data/qdrant:/qdrant/storage
+      - /opt/hai-worldmcp/data/qdrant:/qdrant/storage
 
 networks:
   highfishNetwork:
